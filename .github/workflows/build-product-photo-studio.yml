@@ -1,0 +1,39 @@
+name: Build Product Photo Studio APK
+
+on:
+  push:
+    branches: [ai-product-photo-studio]
+    paths:
+      - 'ProductPhotoStudio/**'
+      - '.github/workflows/build-product-photo-studio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ProductPhotoStudio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Verify Gradle configuration
+        run: gradle tasks --no-daemon
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Product-Photo-Studio-debug-APK
+          path: ProductPhotoStudio/app/build/outputs/apk/debug/app-debug.apk
