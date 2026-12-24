@@ -1,0 +1,1 @@
+Build workflow uses Android platform 35 and build tools 35.0.0. APK compilation and runtime validation are still pending.
