@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
                 android.graphics.ImageDecoder.decodeBitmap(src) { decoder, _, _ -> decoder.isMutableRequired = false }
             } else {
                 @Suppress("DEPRECATION")
-                android.graphics.MediaStore.Images.Media.getBitmap(contentResolver, it)
+                MediaStore.Images.Media.getBitmap(contentResolver, it)
             }
         } catch (_: Exception) { null } }
         onPicked?.invoke(bitmap)
