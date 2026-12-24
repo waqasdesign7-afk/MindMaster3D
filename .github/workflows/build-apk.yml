@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-            - name: Install Android SDK packages
+      - name: Install Android SDK packages
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
