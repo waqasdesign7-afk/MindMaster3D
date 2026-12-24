@@ -235,14 +235,16 @@ private fun ProductPhotoStudioScreen() {
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = { (outputBitmap ?: bitmap)?.let { saveImage(it) } },
-                    enabled = (outputBitmap ?: bitmap) != null && !busy,
+                OutlinedButton(onClick = { outputBitmap?.let { saveImage(it) } ?: run { status = "Create Product Image pehle complete karein; original photo generated output nahi hai." } },
+                    enabled = outputBitmap != null && !busy,
                     modifier = Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(14.dp)) {
                     Icon(Icons.Rounded.Download, null); Spacer(Modifier.width(6.dp)); Text("Save HD")
                 }
                 OutlinedButton(onClick = {
-                    val image = outputBitmap ?: bitmap
-                    if (image != null) scope.launch {
+                    val image = outputBitmap
+                    if (image == null) {
+                        status = "Create Product Image pehle complete karein; original photo generated output nahi hai."
+                    } else scope.launch {
                         val uri = withContext(Dispatchers.IO) {
                             runCatching {
                                 val values = ContentValues().apply {
@@ -261,7 +263,7 @@ private fun ProductPhotoStudioScreen() {
                             type = "image/jpeg"; putExtra(Intent.EXTRA_STREAM, target); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }, "Share product image")) }, { status = it.message ?: "Share failed." })
                     }
-                }, enabled = (outputBitmap ?: bitmap) != null && !busy,
+                }, enabled = outputBitmap != null && !busy,
                     modifier = Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(14.dp)) {
                     Icon(Icons.Rounded.IosShare, null); Spacer(Modifier.width(6.dp)); Text("Share")
                 }
