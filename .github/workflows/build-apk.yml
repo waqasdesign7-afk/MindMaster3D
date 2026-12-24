@@ -1,7 +1,8 @@
-
 name: Build Mind Master 3D APK
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -37,8 +38,20 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Align Kotlin JVM target with Java 1.8
+        run: |
+          cat > /tmp/mindmaster-jvm.init.gradle <<'EOF'
+          allprojects {
+              tasks.configureEach { task ->
+                  if (task.class.name.contains("KotlinCompile")) {
+                      task.kotlinOptions.jvmTarget = "1.8"
+                  }
+              }
+          }
+          EOF
+
       - name: Build APK
-        run: gradle assembleDebug
+        run: gradle -I /tmp/mindmaster-jvm.init.gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
