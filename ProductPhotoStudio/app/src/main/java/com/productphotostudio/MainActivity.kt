@@ -152,13 +152,13 @@ private fun ProductPhotoStudioScreen() {
                             error("Image service: $detail")
                         }
                         val bytes = response.body?.bytes() ?: error("Empty image response.")
-                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: error("Server returned an unreadable image.")
+                        (BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: error("Server returned an unreadable image.")) to (response.header("x-studio-mode") ?: "unknown")
                     }
                 }
             }
             busy = false
             result.fold(
-                { outputBitmap = it; status = "Your ${style.title} image is ready. Save or share it." },
+                { (image, mode) -> outputBitmap = image; status = if (mode == "solid-color-fallback") "AI scene access is not enabled on your Knockout account; a clean background-color replacement was applied. Save or share it." else "Your ${style.title} AI scene is ready. Save or share it." },
                 { status = it.message ?: "Image generation failed." }
             )
         }
